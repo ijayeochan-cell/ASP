@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASPERA — 아스트레움 학원도시 통합 포털</title>
+
+  <!-- Pretendard & Noto Sans KR Web Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard"', '"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Pretendard"', '"Noto Sans KR"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            portal: '0 10px 30px -12px rgba(14, 165, 233, 0.16)',
+            card: '0 4px 18px -6px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #F7FBFF;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    /* Subtle academy blueprint grid */
+    .bg-academy-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    /* Smooth tab transition */
+    .tab-panel {
+      animation: fadeUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Slow astronomical watermark rotation */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spinSlow 95s linear infinite;
+    }
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #BAE6FD;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #38BDF8;
+    }
+    /* Classified redaction blur */
+    .redacted-blur {
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.3s ease;
+    }
+    .redacted-revealed {
+      filter: blur(0);
+      user-select: text;
+    }
+    /* Diagonal pattern for fallback student ID card */
+    .id-pattern {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.07) 0px,
+        rgba(255, 255, 255, 0.07) 8px,
+        transparent 8px,
+        transparent 16px
+      );
+    }
+    /* Range slider accent */
+    input[type="range"] {
+      accent-color: #0EA5E9;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-200 selection:text-sky-900 flex flex-col min-h-screen">
+
+  <!-- ==================== TOP SLIM ADMINISTRATIVE STATUS STRIP ==================== -->
+  <div class="bg-slate-900 text-slate-200 border-b border-slate-800 relative z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-[11px] sm:text-xs gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="font-semibold text-sky-300 truncate">아스트레움 학원도시 통합 행정 포털</span>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <span class="hidden md:inline-flex items-center gap-1.5 text-emerald-300 font-medium">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
+          아스트랄 쉴드: 정상 가동 (98.4%)
+        </span>
+      </div>
+
+      <!-- Interactive Doomsday Clock Widget -->
+      <div class="relative shrink-0">
+        <button id="clock-toggle-btn" onclick="toggleClockPopover()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-mono font-bold tracking-wider transition-colors">
+          <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" stroke-linecap="round" />
+          </svg>
+          <span class="hidden sm:inline text-[10px] font-sans font-semibold text-slate-400">종말의 시계</span>
+          <span id="strip-clock">23:54:12</span>
+        </button>
+
+        <!-- Classified Warning Popover -->
+        <div id="clock-popover" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-slate-900 border border-rose-500/40 shadow-2xl p-4 text-left z-50">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-rose-400 uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
+              CLASSIFIED ALERT
+            </span>
+            <button onclick="toggleClockPopover(false)" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs font-bold text-white mb-1">외곽 구역 아스트랄 쉴드 출력 저하 감지</p>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            하늘의 거대 마법진 시계가 자정(00:00)에 근접함에 따라 외곽 제3구역 결계 안정도가 <strong class="text-amber-300">87.4%</strong>로 하락했습니다. 총학생회 상층부는 해당 보고서를 비공개 처리했습니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY MAIN HEADER NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-[72px] gap-4">
+
+        <!-- Brand Logo + SVG Emblem -->
+        <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group focus:outline-none shrink-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-500 p-2 shadow-portal flex items-center justify-center group-hover:scale-105 transition-transform">
+            <!-- Astreum Star/Compass/Shield Emblem -->
+            <svg viewBox="0 0 40 40" fill="none" class="w-full h-full text-white" aria-hidden="true">
+              <path d="M20 3L34 9.5V20.5C34 28.8 27.9 34.8 20 37.5C12.1 34.8 6 28.8 6 20.5V9.5L20 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="20" cy="20" r="7.5" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 2" />
+              <path d="M20 10L22.3 17.7L30 20L22.3 22.3L20 30L17.7 22.3L10 20L17.7 17.7L20 10Z" fill="currentColor" />
+              <circle cx="20" cy="20" r="2" fill="#0EA5E9" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900">ASPERA</span>
+              <span class="text-sky-400 font-bold">·</span>
+              <span class="font-bold text-sm sm:text-base text-slate-700">아스트레움</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium">ASTREUM ACADEMY CITY PORTAL</p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center bg-sky-50/70 p-1 rounded-2xl border border-sky-100" aria-label="주 메뉴">
+          <button onclick="switchTab('home')" id="nav-home" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            홈 (포털 메인)
+          </button>
+          <button onclick="switchTab('world')" id="nav-world" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            세계관 안내
+          </button>
+          <button onclick="switchTab('characters')" id="nav-characters" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all">
+            학생 명부 (캐릭터 상세)
+          </button>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 transition-colors" aria-label="모바일 메뉴 열기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-4 shadow-lg">
+      <div class="flex flex-col gap-1.5">
+        <button onclick="switchTab('home'); toggleMobileMenu(false);" id="mnav-home" class="mnav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all">홈 (포털 메인)</button>
+        <button onclick="switchTab('world'); toggleMobileMenu(false);" id="mnav-world" class="mnav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all">세계관 안내</button>
+        <button onclick="switchTab('characters'); toggleMobileMenu(false);" id="mnav-characters" class="mnav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition-all">학생 명부 (캐릭터 상세)</button>
+      </div>
+      <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs px-1">
+        <span class="flex items-center gap-1.5 text-emerald-700 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 아스트랄 쉴드: 정상 가동 (98.4%)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ============================================================
+         TAB 1: 홈 (포털 메인)
+         ============================================================ -->
+    <section id="tab-home" class="tab-panel space-y-6 sm:space-y-8">
+
+      <!-- Clean Academy Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#F7FBFF] to-sky-100/75 border border-sky-200/80 shadow-portal p-6 sm:p-10 lg:p-12 bg-academy-grid">
+        <!-- Subtle Astronomical Clock Watermark -->
+        <svg class="pointer-events-none absolute -right-14 -top-14 w-72 h-72 sm:w-96 sm:h-96 text-sky-400/15 animate-spin-slow" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <circle cx="100" cy="100" r="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" />
+          <circle cx="100" cy="100" r="70" stroke="currentColor" stroke-width="1.2" />
+          <circle cx="100" cy="100" r="44" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" />
+          <path d="M100 8V30M100 170V192M8 100H30M170 100H192" stroke="currentColor" stroke-width="2" />
+          <polygon points="100,22 115,85 178,100 115,115 100,178 85,115 22,100 85,85" stroke="currentColor" stroke-width="1" fill="none" />
+        </svg>
+
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-sky-200 text-sky-600 text-[11px] sm:text-xs font-mono font-bold tracking-wider uppercase shadow-sm mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+            ASTREUM ACADEMY CITY · SPECIAL PORTAL
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 tracking-tight leading-tight">
+            ASPERA <span class="text-sky-500 font-semibold text-xl sm:text-3xl block sm:inline sm:ml-2">아스페라 — 방과 후 대책실</span>
+          </h1>
+          <p class="mt-2.5 font-display text-sm sm:text-base font-bold text-sky-600 italic tracking-wide">
+            ―Per Aspera Ad Astreum
+          </p>
+          <p class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+            수천 개의 학원이 모여 하나의 거대 국가를 이룬 마도 학원도시 성소 <strong class="text-slate-900">아스트레움(Astreum)</strong>.
+            각 학원에서 내쫓긴 문제아 10명이 모여 하루도 조용할 날 없는 <strong class="text-sky-700">'방과 후 대책실'</strong>의 공식 학사 안내 및 학생 명부 포털입니다.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <button onclick="switchTab('characters')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold shadow-md shadow-sky-500/20 transition-all active:scale-95">
+              소속 학생 명부 보기
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+            <button onclick="switchTab('world')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-sm font-bold shadow-sm transition-all active:scale-95">
+              세계관 안내
+            </button>
+            <!-- TODO: 웹툰 완성 후 링크 연결 -->
+            <button type="button" onclick="return false;" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/85 text-slate-500 border border-slate-200 text-sm font-semibold cursor-default select-none">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              <span>전입 프롤로그</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-600 border border-sky-100">웹툰 준비중</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Project Spec Bar (4 Stat Cards) -->
+        <div class="relative z-10 mt-8 pt-6 border-t border-sky-200/70 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white/95 rounded-2xl p-4 border border-sky-100 shadow-card">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">총 이미지</p>
+            <p class="mt-1 font-display font-extrabold text-xl sm:text-2xl text-sky-600">+1,500<span class="text-sm font-sans font-bold text-slate-600 ml-0.5">장</span></p>
+          </div>
+          <div class="bg-white/95 rounded-2xl p-4 border border-sky-100 shadow-card">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">등장인물</p>
+            <p class="mt-1 font-bold text-lg sm:text-xl text-slate-900">총 10명 <span class="text-xs font-semibold text-sky-600">(5개 학원)</span></p>
+          </div>
+          <div class="bg-white/95 rounded-2xl p-4 border border-sky-100 shadow-card">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">의상 구성</p>
+            <p class="mt-1 font-bold text-lg sm:text-xl text-slate-900">교복 <span class="text-sky-400">/</span> 사복</p>
+          </div>
+          <div class="bg-white/95 rounded-2xl p-4 border border-sky-100 shadow-card">
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">배경 장소</p>
+            <p class="mt-1 font-bold text-lg sm:text-xl text-slate-900">교내 <span class="text-sky-400">/</span> 교외 <span class="text-sky-400">/</span> 집</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- School Portal Bento Grid: Notice Board + Live City Status -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left (2 cols): 학사 공지사항 -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200/80 shadow-card p-5 sm:p-7 flex flex-col">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-sky-500"></span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">학사 공지사항</h2>
+            </div>
+            <span class="text-xs font-medium text-slate-400">아스트레움 통합 행정처</span>
+          </div>
+          <div id="notice-list" class="divide-y divide-slate-100 mt-2 flex-grow">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right (1 col): 학원도시 실시간 현황 위젯 -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                학원도시 실시간 현황
+              </h3>
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-600 border border-sky-200">LIVE</span>
+            </div>
+
+            <!-- Astral Shield Stability -->
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between font-semibold mb-1">
+                  <span class="text-slate-600">아스트랄 쉴드 안정도 (전체)</span>
+                  <span class="text-emerald-600 font-bold">98.4%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full" style="width: 98.4%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1">
+                  <span class="text-slate-600">제3외곽 구역 결계 출력</span>
+                  <span class="text-amber-600 font-bold">87.4% (점검 중)</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-400 rounded-full" style="width: 87.4%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sky Magic Clock Box -->
+            <div class="rounded-2xl bg-slate-900 p-3.5 text-white flex items-center justify-between border border-slate-800">
+              <div>
+                <p class="text-[10px] font-mono text-sky-400 uppercase tracking-wider">SKY MAGIC CLOCK</p>
+                <p class="text-xs text-slate-300 font-medium mt-0.5">자정 유예 관측 중</p>
+              </div>
+              <span id="widget-clock" class="font-mono font-bold text-lg text-white tracking-wider">23:54:12</span>
+            </div>
+
+            <!-- Quick Links to 5 Academies -->
+            <div class="pt-1">
+              <p class="text-[11px] font-bold text-slate-400 mb-2">5대 학원 바로가기</p>
+              <div id="home-academy-links" class="flex flex-wrap gap-1.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10-Student Gallery -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 rounded-full bg-sky-500"></span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">방과 후 대책실 소속 학생 (10인)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">학생 카드를 클릭하면 상세 프로필과 외형 정보를 확인할 수 있습니다.</p>
+            </div>
+          </div>
+          <button onclick="switchTab('characters')" class="text-xs font-bold text-sky-600 hover:text-sky-700 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-100 transition-colors">
+            전체 명부 보기 →
+          </button>
+        </div>
+
+        <div id="home-roster-gallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: 세계관 안내
+         ============================================================ -->
+    <section id="tab-world" class="tab-panel hidden space-y-8">
+
+      <!-- Banner -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono font-bold text-sky-500 tracking-widest uppercase">WORLDVIEW ARCHIVE</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">아스트레움 세계관 안내</h2>
+          <p class="text-sm text-slate-500 mt-1">마도 학원도시 성소 아스트레움의 핵심 키워드, 5대 출신 학원, 주요 활동 배경을 안내합니다.</p>
+        </div>
+        <span class="text-xs font-bold px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 self-start sm:self-center">
+          열람 등급: 일반 공개 (기밀 1건 포함)
+        </span>
+      </div>
+
+      <!-- Section 1: 5 Core Keywords -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- 1. 아스트레움 -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6 hover:border-sky-300 transition-colors">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">아스트레움 (Astreum)</h3>
+          <p class="text-[11px] font-mono font-bold text-sky-500 tracking-wider mt-0.5">SANCTUARY ACADEMY CITY</p>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            수천 개의 학원이 모여 하나의 국가를 이룬 마도 학원도시 성소. 마법과 첨단 과학, 전통 무예가 공존하며 각 학원이 독자적인 자치 구역을 이루고 있다.
+          </p>
+        </div>
+
+        <!-- 2. 아스트랄 쉴드 -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6 hover:border-sky-300 transition-colors">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">아스트랄 쉴드 (학칙 결계)</h3>
+          <p class="text-[11px] font-mono font-bold text-emerald-600 tracking-wider mt-0.5">ASTRAL SHIELD</p>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            도시 상공의 결계 덕분에 총탄과 마법이 빗발쳐도 교복만 그을리고 기절하는 선에서 그치는 유쾌한 무법지대 일상이 유지된다.
+          </p>
+        </div>
+
+        <!-- 3. 종말의 시계 -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6 hover:border-sky-300 transition-colors">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">종말의 시계</h3>
+          <p class="text-[11px] font-mono font-bold text-indigo-500 tracking-wider mt-0.5">CLOCK OF DOOMSDAY</p>
+          <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+            중앙 하늘에 떠 있는 거대 마법진 시계. 자정(00:00)에 가까워질수록 외곽부터 결계가 붕괴하며 차원 소멸이 진행된다.
+          </p>
+        </div>
+
+        <!-- 4. 총학생회 & 아크 계획 -->
+        <div class="bg-slate-900 text-white rounded-3xl border border-slate-700 shadow-card p-6 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold">총학생회 & '아크(Ark)' 계획</h3>
+                  <p class="text-[11px] font-mono text-rose-400 tracking-wider">GENERAL STUDENT COUNCIL // CLASSIFIED</p>
+                </div>
+              </div>
+              <button onclick="toggleArkSecret()" id="ark-secret-btn" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition-colors">
+                [기밀 문서 열람]
+              </button>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              아스트레움의 모든 학원과 예산을 통괄하는 위선적 상층부. 겉으로는 도시의 안정을 홍보하지만, 종말 앞에서 비밀 계획을 추진하고 있다.
+            </p>
+            <div id="ark-secret-box" class="mt-4 p-4 rounded-2xl bg-slate-800/90 border border-slate-700 text-sm text-sky-200 leading-relaxed redacted-blur">
+              <strong class="text-rose-400">[극비 — 아크(Ark) 계획]:</strong> 총학생회는 종말 저지가 불가능하다고 판단해, 최상위 엘리트가 모인 중앙 구역만 떼어내 차원 도주할 계획을 세웠다. 버려질 외곽 학원들과 문제아들은 도시와 함께 소멸하도록 방치될 예정이다.
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. 방과 후 대책실 -->
+        <div class="bg-gradient-to-br from-sky-500 to-sky-600 text-white rounded-3xl shadow-portal p-6">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 text-white flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold">방과 후 대책실</h3>
+          <p class="text-[11px] font-mono font-bold text-sky-100 tracking-wider mt-0.5">AFTERSCHOOL COUNTERMEASURES ROOM</p>
+          <p class="mt-3 text-sm text-sky-50 leading-relaxed">
+            외곽 학원의 반발을 무마하고 각 학원에서 내쫓긴 문제아들을 모아 버리기 위해 만든 보여주기식 유배 부서. <strong>{user} 역시 어느 학원에서 내쫓겨 이곳에 합류하게 된다.</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Section 2: 5대 출신 학원 안내 -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 rounded-full bg-sky-500"></span>
+          <h3 class="text-xl font-bold text-slate-900">5대 출신 학원 안내</h3>
+        </div>
+        <div id="academies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Section 3: 주요 활동 배경 (3 Zones) -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 rounded-full bg-sky-500"></span>
+          <h3 class="text-xl font-bold text-slate-900">주요 활동 배경</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6">
+            <span class="inline-block text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 mb-3">ZONE 01 · 교내</span>
+            <h4 class="text-base font-bold text-slate-900">방과 후 대책실 교실 및 학원 구역</h4>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">오후의 따스한 햇살이 드는 외곽 구교사 별관 교실. 예산 적자 회의, 소소한 폭발 사고, 낮잠이 공존하는 문제아 10인의 아지트.</p>
+          </div>
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6">
+            <span class="inline-block text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 mb-3">ZONE 02 · 교외</span>
+            <h4 class="text-base font-bold text-slate-900">아스트레움 시내 거리</h4>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">카페와 상점이 늘어선 현대 마도 학원도시 시내 거리. 푸른 하늘 위 거대 마법진 시계 아래 알바 현장과 외근 임무가 펼쳐진다.</p>
+          </div>
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6">
+            <span class="inline-block text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 mb-3">ZONE 03 · 집</span>
+            <h4 class="text-base font-bold text-slate-900">관사 및 기숙사 실내 공간</h4>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">하루의 소동을 마치고 교복을 벗어 던진 사복 차림으로 머무는 아늑한 실내 공간. 소녀들의 가장 솔직하고 편안한 일상이 기록된다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: 학생 명부 (캐릭터 상세)
+         ============================================================ -->
+    <section id="tab-characters" class="tab-panel hidden space-y-6">
+
+      <!-- Top Filter & Search Bar -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono font-bold text-sky-500 tracking-widest uppercase">STUDENT DATABASE</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">학생 명부 & 캐릭터 상세</h2>
+          </div>
+
+          <!-- Instant Search -->
+          <div class="relative w-full sm:w-72">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="char-search" type="text" placeholder="이름, 역할, #태그 검색..." oninput="renderRoster()" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-sky-400 focus:bg-white focus:outline-none text-sm transition-all" />
+          </div>
+        </div>
+
+        <!-- Academy Filter Pills -->
+        <div id="academy-filters" class="flex flex-wrap gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Master-Detail Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Roster List (Horizontal scrollable strip on mobile, vertical list on desktop) -->
+        <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 shadow-card p-4">
+          <div class="flex items-center justify-between px-2 pb-3 mb-2 border-b border-slate-100">
+            <span class="text-xs font-bold text-slate-500">대책실 학생 목록</span>
+            <span id="roster-count" class="text-xs font-bold text-sky-600">10명</span>
+          </div>
+          <div id="roster-list" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible lg:max-h-[650px] lg:overflow-y-auto custom-scroll pb-1 lg:pb-0 lg:pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right: Detailed Student Dossier Card -->
+        <div id="character-detail-panel" class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-portal overflow-hidden">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== OFFICIAL PORTAL FOOTER ==================== -->
+  <footer class="mt-12 bg-white border-t border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="font-display font-extrabold text-slate-900">ASPERA</span>
+          <span class="text-sky-400">·</span>
+          <span class="text-sm font-bold text-sky-600">아스트레움 학원도시 통합 포털</span>
+        </div>
+        <p class="font-display text-xs font-bold text-sky-600 italic">―Per Aspera Ad Astreum</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-500">
+        <button onclick="switchTab('home')" class="hover:text-sky-600 transition-colors">홈</button>
+        <button onclick="switchTab('world')" class="hover:text-sky-600 transition-colors">세계관 안내</button>
+        <button onclick="switchTab('characters')" class="hover:text-sky-600 transition-colors">학생 명부</button>
+        <span class="text-slate-300 hidden sm:inline">|</span>
+        <span class="text-[11px] text-slate-400 font-normal">&copy; 2026 ASPERA Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SCHOOL NOTICE DOCUMENT MODAL ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="closeModal(event)">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[85vh] overflow-y-auto custom-scroll p-6 sm:p-8 relative" onclick="event.stopPropagation()">
+      <button onclick="closeModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors" aria-label="창 닫기">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. ACADEMIES, STUDENTS & NOTICES DATA
+    // =========================================================================
+    const ACADEMIES = [
+      {
+        id: '성 세라핌 학원',
+        short: '성 세라핌',
+        theme: '화이트·골드·청록 제복, 수녀·기사단풍',
+        specialty: '치유·성광 마법 (내부 정치질이 심함)',
+        badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+        accent: '#F59E0B',
+        members: ['yeeun', 'ria']
+      },
+      {
+        id: '게헤나 공업고',
+        short: '게헤나 공업고',
+        theme: '블랙·그레이·체크·가죽, 불량배·스트릿풍',
+        specialty: '화기·폭발물 (자유분방한 무법지대)',
+        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        accent: '#F43F5E',
+        members: ['soah', 'luna']
+      },
+      {
+        id: '아테나 이공대 부속고',
+        short: '아테나 이공대',
+        theme: '화이트·네이비 테크웨어, 사이버·아머풍',
+        specialty: '드론·해킹·정밀 사격 (극단적 합리주의)',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        accent: '#0EA5E9',
+        members: ['seojin', 'ein']
+      },
+      {
+        id: '백야 동양학원',
+        short: '백야 동양학원',
+        theme: '개량 기모노·하오리·무녀복, 동양·퇴마풍',
+        specialty: '검술·부적·식신 (전통과 명예 중시)',
+        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        accent: '#6366F1',
+        members: ['haeun', 'soyu']
+      },
+      {
+        id: '로열 크라운 아카데미',
+        short: '로열 크라운',
+        theme: '버건디·보라·프릴 제복, 귀족·고딕풍',
+        specialty: '정통 원소 마법·결계 (극심한 계급제)',
+        badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+        accent: '#9333EA',
+        members: ['elizabeth', 'eunha']
+      }
+    ];
+
+    const STUDENTS = [
+      {
+        id: 'yeeun',
+        code: 'H',
+        name: '설예은',
+        engName: 'SEOL YE-EUN',
+        academy: '성 세라핌 학원',
+        age: '17세',
+        gender: '♀',
+        role: '대책실 부장',
+        tags: ['#정실', '#대책실_부장', '#단호함'],
+        reason: '폐부 직전 동아리실 철거를 무력으로 저지하여 좌천됨.',
+        feature: '평소엔 상냥하고 차분한 모범생 리더지만, 대책실과 소중한 사람들이 위협받으면 가장 먼저 방아쇠를 당기는 단호한 성격.',
+        lookCommon: '긴 흑발 생머리(히메컷), 붉은 실핀, 붉은 눈동자.',
+        lookUniform: '흰색·금색 포인트 제복 위 금색 견장이 달린 감청색 롱코트를 어깨에 걸치고 허리에 작은 파우치를 착용. 등 뒤에 흰색·금색 마도 소총을 멨다.',
+        lookCasual: '연한 셔츠 위 크림색 꽈배기 니트 가디건, 남색 주름치마, 갈색 가죽 크로스백.',
+        cardPos: '50% 18%',
+        thumbPos: '50% 24%',
+        detailPos: '50% 16%',
+        thumbScale: 1.25,
+        cardBg: 'linear-gradient(145deg, #1E293B 0%, #334155 100%)'
+      },
+      {
+        id: 'ria',
+        code: 'B',
+        name: '리아 (마리아)',
+        engName: 'RIA / MARIA',
+        academy: '성 세라핌 학원',
+        age: '17세',
+        gender: '♀',
+        role: '생계형 힐러',
+        tags: ['#생계형_힐러', '#빚더미_성녀', '#자본주의'],
+        reason: '고아원 후원금을 빼돌린 상층부 비리를 대신 뒤집어쓰고 막대한 빚을 떠안음.',
+        feature: '500원에도 벌벌 떨며 온갖 알바를 뛰는 생계형 성녀지만, 정작 다친 사람을 보면 망설임 없이 공짜로 최고급 치유 마법을 써준다.',
+        lookCommon: '부스스한 금발 웨이브, 졸린 금안.',
+        lookUniform: '검은 수녀 베일, 소매를 걷은 흰색·짙은 청록색 수녀풍 제복, 십자가 목걸이, 동전과 가죽 파우치가 달린 허리 벨트.',
+        lookCasual: '베일을 벗은 웨이브 금발, 헐렁한 흰 반팔 티셔츠, 연청 데님 핫팬츠, 허리에 묶은 붉은 체크 셔츠, 작은 청록색 동전지갑과 에코백.',
+        cardPos: '50% 16%',
+        thumbPos: '50% 24%',
+        detailPos: '50% 14%',
+        thumbScale: 1.2,
+        cardBg: 'linear-gradient(145deg, #0F766E 0%, #115E59 100%)'
+      },
+      {
+        id: 'soah',
+        code: 'D',
+        name: '연소아',
+        engName: 'YEON SO-AH',
+        academy: '게헤나 공업고',
+        age: '18세',
+        gender: '♀',
+        role: '징계받은 전 에이스',
+        tags: ['#징계받은_에이스', '#정통_츤데레', '#풍기문란'],
+        reason: '상층부의 부당한 명령을 거부하고 선도부장 책상을 폭파한 뒤 강등됨.',
+        feature: '틱틱대고 반항적인 태도를 보이지만, 야근하거나 지친 동료 곁에 몰래 캔커피를 챙겨두고 가는 교과서적인 정통 츤데레.',
+        lookCommon: '높게 묶은 붉은 포니테일, 적안, 귀 피어싱.',
+        lookUniform: '흰 셔츠, 붉은 체크 넥타이와 주름치마, 스터드 벨트와 체인, 어깨에 걸친 검은 가죽 자켓, 찢어진 검은 스타킹.',
+        lookCasual: '검은 홀터넥 크롭탑, 은색 체인 목걸이, 어깨에 걸친 검은 항공점퍼, 찢어진 연청바지.',
+        cardPos: '50% 20%',
+        thumbPos: '50% 26%',
+        detailPos: '50% 18%',
+        thumbScale: 1.28,
+        cardBg: 'linear-gradient(145deg, #7F1D1D 0%, #1F2937 100%)'
+      },
+      {
+        id: 'luna',
+        code: 'A',
+        name: '박루나',
+        engName: 'PARK LUNA',
+        academy: '게헤나 공업고',
+        age: '15세',
+        gender: '♀',
+        role: '폭파광 문제아',
+        tags: ['#메스가키', '#폭파광', '#장난꾸러기'],
+        reason: '학원 이사장 동상을 예술적으로 폭파시켜 무기정학을 당함.',
+        feature: '얄미운 미소로 온갖 장난과 도발을 일삼는 트러블메이커지만, 진심으로 머리를 쓰다듬거나 칭찬받으면 즉각 당황하며 고장 난다.',
+        lookCommon: '은발 트윈테일, 붉은 악마 뿔 머리띠, 콧등 반창고, 붉은 눈, 검은 초커.',
+        lookUniform: '흰 후드티 위에 걸친 붉은 테두리 회색 블레이저(배지와 학원 엠블럼 부착), 어두운 주름치마.',
+        lookCasual: '한쪽 어깨가 드러난 짙은 회색 오버핏 그래픽 티셔츠, 검은 체크 미니스커트, 줄무늬 니삭스.',
+        cardPos: '50% 14%',
+        thumbPos: '50% 24%',
+        detailPos: '50% 12%',
+        thumbScale: 1.22,
+        cardBg: 'linear-gradient(145deg, #374151 0%, #111827 100%)'
+      },
+      {
+        id: 'seojin',
+        code: 'C',
+        name: '윤서진',
+        engName: 'YOON SEO-JIN',
+        academy: '아테나 이공대 부속고',
+        age: '16세',
+        gender: '♀',
+        role: '만년 지각 천재 해커',
+        tags: ['#천재_해커', '#만년지각생', '#겜폐인'],
+        reason: '학원 보안 방화벽을 해킹해 급식 메뉴를 전부 푸딩으로 바꿨다가 적발됨.',
+        feature: '만사 귀찮아하며 게임과 수면에 빠져 사는 쿨데레 폐인이지만, 동료가 위기에 처하면 도시 전체 전력을 끌어다 쓸 만큼 집요하게 돕는다.',
+        lookCommon: '헝클어진 보라색 숏컷, 짙은 다크서클, 멍한 눈, 목에 건 헤드셋.',
+        lookUniform: '목에 건 헤드셋과 테크웨어 마스크, 파란 스트랩이 달린 흰색 오버핏 테크웨어 후드 아우터.',
+        lookCasual: '목에 건 검은 헤드셋, 짙은 보라색 오버핏 후드티, 검은 돌핀팬츠.',
+        cardPos: '50% 16%',
+        thumbPos: '50% 24%',
+        detailPos: '50% 14%',
+        thumbScale: 1.2,
+        cardBg: 'linear-gradient(145deg, #4C1D95 0%, #1E1B4B 100%)'
+      },
+      {
+        id: 'ein',
+        code: 'F',
+        name: '아인',
+        engName: 'EIN',
+        academy: '아테나 이공대 부속고',
+        age: '16세',
+        gender: '♀',
+        role: '감정 결여 안드로이드',
+        tags: ['#감정결여', '#안드로이드', '#최종병기'],
+        reason: "'인간적인 감정 오류로 인한 전투 효율 저하' 판정을 받고 폐기 직전 대책실로 이관됨.",
+        feature: '모든 상황을 차분하게 확률로 계산하면서도, 길고양이나 붕어빵 같은 소소하고 따뜻한 일상을 소중히 데이터로 기록한다.',
+        lookCommon: '백발 보브컷, 오른쪽 청안·왼쪽 적안 오드아이, 왼쪽 뺨의 사이보그 문양, 기계 의수.',
+        lookUniform: '회색 셔츠·넥타이와 남색 제복 위에 착용한 은회색 흉부·어깨 아머, 노출된 양팔 기계 의수, 남색 주름치마.',
+        lookCasual: '흰색 민소매 터틀넥 크롭탑, 팔에 걸친 연회색 재킷, 검은 스트랩 팬츠, 드러난 왼팔 기계 의수.',
+        cardPos: '50% 18%',
+        thumbPos: '50% 26%',
+        detailPos: '50% 16%',
+        thumbScale: 1.2,
+        cardBg: 'linear-gradient(145deg, #0369A1 0%, #0F172A 100%)'
+      },
+      {
+        id: 'haeun',
+        code: 'J',
+        name: '도하은',
+        engName: 'DO HA-EUN',
+        academy: '백야 동양학원',
+        age: '18세',
+        gender: '♀',
+        role: '최강 길치 허당 검사',
+        tags: ['#허당_검사', '#최강_길치', '#사회성_제로'],
+        reason: '검술 실력은 최강이나 극심한 길치라 매번 임무지를 잘못 찾아가 징계받음.',
+        feature: '평소엔 교실 안에서조차 길을 헤맬 정도로 맹하고 순둥한 허당이지만, 칼을 뽑는 순간 눈빛과 분위기가 180도 돌변하는 실력자.',
+        lookCommon: '짙은 남색 하이 포니테일, 붉은 머리끈, 맹한 청회색 눈.',
+        lookUniform: '대나무 무늬 남색 하오리와 개량 기모노 교복, 허리의 붉은 띠(오비)와 쌍검(카타나 두 자루).',
+        lookCasual: '넉넉한 흰색 티셔츠, 연회색 가디건, 끈이 달린 어두운 회색 와이드 팬츠.',
+        cardPos: '50% 18%',
+        thumbPos: '50% 26%',
+        detailPos: '50% 16%',
+        thumbScale: 1.22,
+        cardBg: 'linear-gradient(145deg, #1E3A8A 0%, #172554 100%)'
+      },
+      {
+        id: 'soyu',
+        code: 'E',
+        name: '신소유',
+        engName: 'SHIN SO-YU',
+        academy: '백야 동양학원',
+        age: '19세',
+        gender: '♀',
+        role: '게으른 여우수인 퇴마사',
+        tags: ['#나태함', '#여우수인', '#게으른_강자'],
+        reason: '수행을 땡땡이치고 기숙사에서 상습 낮잠을 자다 강제 전출됨.',
+        feature: '10명 중 가장 여유롭고 어른스러운 언니 포지션. 나른하게 농담을 던지며 놀리다가도 누구보다 먼저 상대의 속내를 꿰뚫어 본다.',
+        lookCommon: '붉은빛 갈색 장발, 처진 여우 귀, 끝이 흰 세 갈래 여우 꼬리, 졸린 갈색 눈.',
+        lookUniform: '붉은 스티치 포인트가 들어간 단정한 흰색 무녀풍 상의와 붉은 하카마.',
+        lookCasual: '베이지색 꽈배기 니트 스웨터, 붉은 롱 주름치마.',
+        cardPos: '50% 18%',
+        thumbPos: '50% 28%',
+        detailPos: '50% 15%',
+        thumbScale: 1.2,
+        cardBg: 'linear-gradient(145deg, #9A3412 0%, #431407 100%)'
+      },
+      {
+        id: 'elizabeth',
+        code: 'G',
+        name: '엘리자베스',
+        engName: 'ELIZABETH',
+        academy: '로열 크라운 아카데미',
+        age: '17세',
+        gender: '♀',
+        role: '몰락한 자존심 영애',
+        tags: ['#몰락_영애', '#자존심_최강', '#가성비'],
+        reason: '가문이 정쟁으로 몰락한 뒤 학원 내 괴롭힘을 견디다 못해 파티장을 불태워버림.',
+        feature: '콧대 높은 귀족 허세를 부리지만 사실은 컵라면을 처음 먹고 감동할 만큼 순수하고 정 많은 허당 아가씨.',
+        lookCommon: '풍성한 금발 드릴 장발, 치켜 올라간 벽안.',
+        lookUniform: '붉은색·금색 조합의 귀족 제복과 붉은 어깨 망토, 보석 브로치가 달린 흰 프릴 타이, 가문 문장 배지.',
+        lookCasual: '어두운 베레모, 붉은 리본 타이가 달린 흰 프릴 블라우스, 하이웨이스트 버건디 체크 스커트.',
+        cardPos: '50% 20%',
+        thumbPos: '50% 30%',
+        detailPos: '50% 18%',
+        thumbScale: 1.15,
+        cardBg: 'linear-gradient(145deg, #881337 0%, #4C0519 100%)'
+      },
+      {
+        id: 'eunha',
+        code: 'I',
+        name: '서은하',
+        engName: 'SEO EUN-HA',
+        academy: '로열 크라운 아카데미',
+        age: '16세',
+        gender: '♀',
+        role: '마력 봉인 중2병',
+        tags: ['#중2병', '#과묵', '#마력_봉인'],
+        reason: '마력 폭주 체질이라 타인을 다치게 할까 봐 스스로를 봉인하며 기행을 일삼다 격리됨.',
+        feature: '진지한 중2병 대사로 거리를 두려 하지만, 누군가 장단을 진지하게 맞춰주면 얼굴이 새빨개져서 숨어버리는 수줍은 성격.',
+        lookCommon: '어두운 남색 단발, 오른쪽 보라색 눈, 왼쪽 흰색 의료용 안대.',
+        lookUniform: '왼팔에 감긴 흰 붕대, 검은 리본과 보석·프릴 장식이 달린 짙은 보라색 고딕풍 제복.',
+        lookCasual: '양쪽 X자 실핀, 검은 십자가 초커, 레이스와 십자가 사슬 장식이 달린 검은색 고딕 원피스.',
+        cardPos: '50% 22%',
+        thumbPos: '50% 32%',
+        detailPos: '50% 20%',
+        thumbScale: 1.15,
+        cardBg: 'linear-gradient(145deg, #3B0764 0%, #0F172A 100%)'
+      }
+    ];
+
+    const NOTICES = [
+      {
+        id: 1,
+        tag: '[행정]',
+        tagStyle: 'bg-sky-50 text-sky-700 border border-sky-200',
+        title: '방과 후 대책실 신설 및 각 학원 전출 학생 배정 안내',
+        date: '2026.12.02',
+        author: '아스트레움 통합 행정처',
+        body: '각 학원에서 징계 또는 전출 처분을 받은 학생들을 통합 관리하기 위해 외곽 구교사 별관에 "방과 후 대책실"을 신설하였습니다. 배정된 10명의 학생 및 신규 전입생은 즉시 지정 부실로 출석하여 부장(설예은)의 안내에 따르시기 바랍니다.'
+      },
+      {
+        id: 2,
+        tag: '[학칙]',
+        tagStyle: 'bg-rose-50 text-rose-700 border border-rose-200',
+        title: '교내 매점 한정판 빵 쟁탈전 폭발물 사용 자제 권고',
+        date: '2026.12.01',
+        author: '아스트레움 학생지도위원회',
+        body: '아스트랄 쉴드(학칙 결계)가 정상 가동 중이라 하더라도, 점심시간 매점 한정판 크림빵 구매 대기열에서의 유탄 및 수제 폭약 사용은 매점 유리창과 진열대에 심각한 피해를 야기합니다. 특히 게헤나 공업고 출신 전출생들의 각별한 자제를 권고합니다.'
+      },
+      {
+        id: 3,
+        tag: '[시설]',
+        tagStyle: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+        title: '제3외곽 구역 아스트랄 쉴드(학칙 결계) 정기 점검 안내',
+        date: '2026.11.29',
+        author: '결계관리국 시설팀',
+        body: '제3외곽 구역 상공 결계의 미세 출력 저하(87.4%)가 확인되어 정기 보정 작업을 진행합니다. 점검 시간 동안 외곽 구역 내 과도한 원소 마법 및 화기 사용을 삼가 주시고, 이상 징후 발견 시 즉시 행정 포털로 신고해 주시기 바랍니다.'
+      },
+      {
+        id: 4,
+        tag: '[안내]',
+        tagStyle: 'bg-amber-50 text-amber-700 border border-amber-200',
+        title: '방과 후 대책실 예산 집행 및 시설 수리비 정산 공지',
+        date: '2026.11.27',
+        author: '대책실 재무담당 리아',
+        body: '이번 달 방과 후 대책실 운영 예산이 이미 적자입니다!! 부실 책상 파손 수리비(연소아), 무단 폭약 실험 배상금(박루나), 컵라면 비상식량 구매비 때문에 통장 잔고가 바닥났어요. 제발 500원이라도 아껴 써주세요… 이대로 가면 야간 알바를 두 개 더 뛰어야 합니다.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & FRAMING STORAGE
+    // =========================================================================
+    const FRAMING_STORAGE_KEY = 'aspera_custom_framing_v1';
+    let customFraming = {};
+    try {
+      const saved = localStorage.getItem(FRAMING_STORAGE_KEY);
+      if (saved) customFraming = JSON.parse(saved);
+    } catch (e) {
+      customFraming = {};
+    }
+
+    let activeTab = 'home';
+    let selectedAcademyFilter = '전체';
+    let selectedStudentId = STUDENTS[0].id;
+    let detailOutfitTab = 'uniform'; // 'uniform' | 'casual'
+    let detailFitMode = 'cover';     // 'cover' (인물 맞춤) | 'contain' (원본 전체 보기)
+    let framingPanelOpen = false;
+
+    function getStudentImageUrl(student) {
+      return `https://itimg.kr/3600/ASP/${student.code}/02/01/01.webp`;
+    }
+
+    function parsePos(posStr) {
+      const parts = (posStr || '50% 18%').split(/\s+/);
+      return {
+        x: parseInt(parts[0], 10) || 50,
+        y: parseInt(parts[1], 10) || 18
+      };
+    }
+
+    function getEffectiveDetailFraming(student) {
+      const custom = customFraming[student.id];
+      if (custom) {
+        return { x: custom.x, y: custom.y, scale: custom.scale };
+      }
+      const base = parsePos(student.detailPos);
+      return { x: base.x, y: base.y, scale: 1.0 };
+    }
+
+    function saveCustomFraming() {
+      try {
+        localStorage.setItem(FRAMING_STORAGE_KEY, JSON.stringify(customFraming));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // Fallback handler ONLY if image fails to load
+    function handleImgError(imgEl) {
+      imgEl.classList.add('hidden');
+      const fallback = imgEl.nextElementSibling;
+      if (fallback) fallback.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & POPOVER CONTROLS
+    // =========================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ['home', 'world', 'characters'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        const mnavBtn = document.getElementById(`mnav-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          if (navBtn) navBtn.className = 'nav-tab px-4 py-2 rounded-xl text-sm font-bold bg-white text-sky-600 shadow-sm transition-all';
+          if (mnavBtn) mnavBtn.className = 'mnav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-bold bg-sky-50 text-sky-700 transition-all';
+        } else {
+          panel.classList.add('hidden');
+          if (navBtn) navBtn.className = 'nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-sky-600 transition-all';
+          if (mnavBtn) mnavBtn.className = 'mnav-tab w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-all';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobile-menu');
+      if (typeof forceState === 'boolean') {
+        menu.classList.toggle('hidden', !forceState);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    function toggleClockPopover(forceState) {
+      const pop = document.getElementById('clock-popover');
+      if (!pop) return;
+      if (typeof forceState === 'boolean') {
+        pop.classList.toggle('hidden', !forceState);
+      } else {
+        pop.classList.toggle('hidden');
+      }
+    }
+
+    // Close clock popover when clicking outside
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('clock-popover');
+      const btn = document.getElementById('clock-toggle-btn');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && !btn.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
+
+    // =========================================================================
+    // 4. RENDERERS: HOME & WORLDVIEW
+    // =========================================================================
+    function renderNotices() {
+      const container = document.getElementById('notice-list');
+      if (!container) return;
+      container.innerHTML = NOTICES.map(n => `
+        <button onclick="openNoticeModal(${n.id})" class="w-full py-3.5 px-2 flex items-center justify-between gap-3 text-left hover:bg-sky-50/70 rounded-xl transition-colors group">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-lg ${n.tagStyle}">${n.tag}</span>
+            <span class="text-sm font-medium text-slate-700 group-hover:text-sky-700 truncate">${n.title}</span>
+          </div>
+          <span class="shrink-0 text-xs font-mono text-slate-400 hidden sm:inline">${n.date}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderHomeAcademyLinks() {
+      const container = document.getElementById('home-academy-links');
+      if (!container) return;
+      container.innerHTML = ACADEMIES.map(ac => `
+        <button onclick="filterByAcademyFromHome('${ac.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all hover:scale-105 ${ac.badgeClass}">
+          ${ac.short}
+        </button>
+      `).join('');
+    }
+
+    function filterByAcademyFromHome(academyId) {
+      selectedAcademyFilter = academyId;
+      const searchEl = document.getElementById('char-search');
+      if (searchEl) searchEl.value = '';
+      const firstMatch = STUDENTS.find(s => s.academy === academyId);
+      if (firstMatch) selectedStudentId = firstMatch.id;
+      switchTab('characters');
+      renderAcademyFilters();
+      renderRoster();
+      renderStudentDetail();
+    }
+
+    function renderHomeGallery() {
+      const container = document.getElementById('home-roster-gallery');
+      if (!container) return;
+      container.innerHTML = STUDENTS.map(s => {
+        const acObj = ACADEMIES.find(a => a.id === s.academy);
+        const imgUrl = getStudentImageUrl(s);
+        return `
+          <button onclick="jumpToStudent('${s.id}')" class="group rounded-2xl overflow-hidden border border-slate-200/80 bg-white hover:border-sky-400 hover:shadow-portal transition-all text-left flex flex-col">
+            <div class="aspect-[4/5] w-full relative overflow-hidden bg-slate-100">
+              <img
+                src="${imgUrl}"
+                alt="${s.name}"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImgError(this)"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                style="object-position: ${s.cardPos};"
+              />
+              <!-- Fallback Student ID Placeholder (hidden unless onerror fires) -->
+              <div class="hidden w-full h-full p-3.5 flex flex-col justify-between text-white id-pattern" style="background: ${s.cardBg};">
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-white/15">FILE-${s.code}</span>
+                  <span class="text-[9px] font-bold opacity-80">${acObj.short}</span>
+                </div>
+                <div class="text-center my-auto">
+                  <div class="w-12 h-12 mx-auto rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center font-display font-extrabold text-xl mb-1.5">${s.name.slice(0, 1)}</div>
+                  <p class="font-bold text-sm">${s.name}</p>
+                </div>
+                <p class="text-[10px] text-center text-sky-200 font-mono">ASTREUM ID</p>
+              </div>
+              <span class="absolute top-2 left-2 z-10 text-[10px] font-bold px-2 py-0.5 rounded-md border bg-white/90 backdrop-blur-sm ${acObj.badgeClass}">${acObj.short}</span>
+            </div>
+            <div class="p-3 bg-white border-t border-slate-100">
+              <div class="flex items-center justify-between gap-1">
+                <p class="font-bold text-sm text-slate-900 group-hover:text-sky-600 transition-colors truncate">${s.name}</p>
+                <span class="text-[11px] text-slate-400 shrink-0">${s.age}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${s.role}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAcademies() {
+      const grid = document.getElementById('academies-grid');
+      if (!grid) return;
+      grid.innerHTML = ACADEMIES.map(ac => `
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6 flex flex-col justify-between hover:border-sky-300 transition-all">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border ${ac.badgeClass}">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${ac.accent};"></span>
+                ${ac.short}
+              </span>
+              <span class="text-[11px] text-slate-400 font-semibold">대책실 소속 2인</span>
+            </div>
+            <h4 class="text-lg font-bold text-slate-900">${ac.id}</h4>
+            <p class="mt-2.5 text-xs text-slate-600 leading-relaxed"><strong class="text-slate-800">테마:</strong> ${ac.theme}</p>
+            <p class="mt-1 text-xs text-slate-600 leading-relaxed"><strong class="text-slate-800">특화:</strong> ${ac.specialty}</p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-semibold text-slate-400">소속 학생:</span>
+            ${ac.members.map(id => {
+              const stu = STUDENTS.find(s => s.id === id);
+              return `<button onclick="jumpToStudent('${stu.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-500 hover:text-white text-sky-700 border border-sky-200/80 text-xs font-bold transition-colors">${stu.name} →</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleArkSecret() {
+      const box = document.getElementById('ark-secret-box');
+      const btn = document.getElementById('ark-secret-btn');
+      const revealed = box.classList.toggle('redacted-revealed');
+      box.classList.toggle('redacted-blur', !revealed);
+      btn.textContent = revealed ? '[기밀 문서 닫기]' : '[기밀 문서 열람]';
+    }
+
+    // =========================================================================
+    // 5. RENDERERS: CHARACTER ROSTER & DETAIL DOSSIER
+    // =========================================================================
+    function jumpToStudent(studentId) {
+      selectedAcademyFilter = '전체';
+      const searchEl = document.getElementById('char-search');
+      if (searchEl) searchEl.value = '';
+      selectedStudentId = studentId;
+      detailOutfitTab = 'uniform';
+      detailFitMode = 'cover';
+      framingPanelOpen = false;
+      switchTab('characters');
+      renderAcademyFilters();
+      renderRoster();
+      renderStudentDetail();
+    }
+
+    function renderAcademyFilters() {
+      const container = document.getElementById('academy-filters');
+      if (!container) return;
+      const filters = ['전체', ...ACADEMIES.map(a => a.id)];
+      container.innerHTML = filters.map(f => {
+        const label = f === '전체' ? `전체 (${STUDENTS.length}명)` : ACADEMIES.find(a => a.id === f).short;
+        const active = selectedAcademyFilter === f;
+        return `
+          <button onclick="setAcademyFilter('${f}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+            active
+              ? 'bg-sky-500 text-white border-sky-500 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-sky-600'
+          }">
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setAcademyFilter(academy) {
+      selectedAcademyFilter = academy;
+      renderAcademyFilters();
+      renderRoster();
+    }
+
+    function getFilteredStudents() {
+      const q = (document.getElementById('char-search')?.value || '').trim().toLowerCase();
+      return STUDENTS.filter(s => {
+        const matchAcademy = selectedAcademyFilter === '전체' || s.academy === selectedAcademyFilter;
+        const matchQuery = !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.role.toLowerCase().includes(q) ||
+          s.academy.toLowerCase().includes(q) ||
+          s.tags.some(t => t.toLowerCase().includes(q));
+        return matchAcademy && matchQuery;
+      });
+    }
+
+    function renderRoster() {
+      const list = getFilteredStudents();
+      const countEl = document.getElementById('roster-count');
+      if (countEl) countEl.textContent = `${list.length}명`;
+      const container = document.getElementById('roster-list');
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="py-10 w-full text-center text-sm text-slate-400">검색 조건에 맞는 학생이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(s => {
+        const isSelected = s.id === selectedStudentId;
+        const acObj = ACADEMIES.find(a => a.id === s.academy);
+        const imgUrl = getStudentImageUrl(s);
+        return `
+          <button onclick="selectStudent('${s.id}')" class="shrink-0 w-52 lg:w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all border ${
+            isSelected
+              ? 'bg-sky-50 border-sky-300 shadow-sm'
+              : 'bg-white border-slate-100 lg:border-transparent hover:bg-slate-50 hover:border-slate-200'
+          }">
+            <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border-2 bg-slate-100 shadow-sm" style="border-color: ${isSelected ? '#0EA5E9' : acObj.accent};">
+              <img
+                src="${imgUrl}"
+                alt="${s.name}"
+                referrerpolicy="no-referrer"
+                loading="lazy"
+                onerror="handleImgError(this)"
+                class="w-full h-full object-cover"
+                style="object-position: ${s.thumbPos}; transform: scale(${s.thumbScale}); transform-origin: ${s.thumbPos};"
+              />
+              <div class="hidden w-full h-full flex items-center justify-center text-white font-display font-bold text-sm" style="background: ${s.cardBg};">${s.name.slice(0, 1)}</div>
+            </div>
+            <div class="min-w-0 flex-grow">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-bold text-sm text-slate-900 truncate">${s.name}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${acObj.badgeClass} shrink-0">${acObj.short}</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${s.age} · ${s.role}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectStudent(id) {
+      selectedStudentId = id;
+      detailOutfitTab = 'uniform';
+      framingPanelOpen = false;
+      renderRoster();
+      renderStudentDetail();
+    }
+
+    function navigateStudent(delta) {
+      const idx = STUDENTS.findIndex(s => s.id === selectedStudentId);
+      const nextIdx = (idx + delta + STUDENTS.length) % STUDENTS.length;
+      selectStudent(STUDENTS[nextIdx].id);
+    }
+
+    function setDetailOutfitTab(tab) {
+      detailOutfitTab = tab;
+      renderStudentDetail();
+    }
+
+    function toggleDetailFitMode() {
+      detailFitMode = detailFitMode === 'cover' ? 'contain' : 'cover';
+      renderStudentDetail();
+    }
+
+    function toggleFramingPanel() {
+      framingPanelOpen = !framingPanelOpen;
+      renderStudentDetail();
+    }
+
+    function updateLiveFraming(axis, value) {
+      const s = STUDENTS.find(item => item.id === selectedStudentId);
+      if (!s) return;
+      const current = getEffectiveDetailFraming(s);
+      const next = { ...current, [axis]: Number(value) };
+      customFraming[s.id] = next;
+      saveCustomFraming();
+
+      // Update DOM directly for buttery-smooth slider response
+      const img = document.getElementById('detail-main-img');
+      if (img && detailFitMode === 'cover') {
+        img.style.objectPosition = `${next.x}% ${next.y}%`;
+        img.style.transform = `scale(${next.scale})`;
+        img.style.transformOrigin = `${next.x}% ${next.y}%`;
+      }
+      const xLbl = document.getElementById('framing-x-val');
+      const yLbl = document.getElementById('framing-y-val');
+      const sLbl = document.getElementById('framing-s-val');
+      if (xLbl) xLbl.textContent = `${next.x}%`;
+      if (yLbl) yLbl.textContent = `${next.y}%`;
+      if (sLbl) sLbl.textContent = `${next.scale.toFixed(2)}x`;
+    }
+
+    function resetStudentFraming() {
+      const s = STUDENTS.find(item => item.id === selectedStudentId);
+      if (!s) return;
+      delete customFraming[s.id];
+      saveCustomFraming();
+      renderStudentDetail();
+    }
+
+    function renderStudentDetail() {
+      const s = STUDENTS.find(item => item.id === selectedStudentId) || STUDENTS[0];
+      const acObj = ACADEMIES.find(a => a.id === s.academy);
+      const imgUrl = getStudentImageUrl(s);
+      const framing = getEffectiveDetailFraming(s);
+      const panel = document.getElementById('character-detail-panel');
+      if (!panel) return;
+
+      const isCover = detailFitMode === 'cover';
+      const imgStyle = isCover
+        ? `object-position: ${framing.x}% ${framing.y}%; transform: scale(${framing.scale}); transform-origin: ${framing.x}% ${framing.y}%;`
+        : '';
+
+      panel.innerHTML = `
+        <!-- Top Dossier Strip -->
+        <div class="bg-gradient-to-r from-sky-50 via-white to-sky-50 px-5 sm:px-7 py-4 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-slate-900 text-sky-300">FILE-${s.code}</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg border ${acObj.badgeClass}">${s.academy}</span>
+          </div>
+          <span class="text-xs font-semibold text-slate-400">방과 후 대책실 학생 프로필</span>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-6">
+          <div class="flex flex-col md:flex-row gap-6">
+
+            <!-- Left Visual Column -->
+            <div class="w-full md:w-72 shrink-0 space-y-3">
+              <div class="w-full aspect-[4/5] rounded-2xl overflow-hidden border border-slate-200 shadow-card relative ${isCover ? 'bg-slate-100' : 'bg-slate-900'}">
+                <img
+                  id="detail-main-img"
+                  src="${imgUrl}"
+                  alt="${s.name}"
+                  referrerpolicy="no-referrer"
+                  onerror="handleImgError(this)"
+                  class="w-full h-full ${isCover ? 'object-cover' : 'object-contain'} transition-all duration-200"
+                  style="${imgStyle}"
+                />
+                <!-- Fallback ID Card -->
+                <div class="hidden w-full h-full p-5 flex flex-col justify-between text-white id-pattern" style="background: ${s.cardBg};">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white/15">FILE-${s.code}</span>
+                    <span class="text-xs font-bold">${acObj.short}</span>
+                  </div>
+                  <div class="text-center my-auto">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center font-display font-extrabold text-2xl mb-2">${s.name.slice(0, 1)}</div>
+                    <p class="font-bold text-lg">${s.name}</p>
+                    <p class="font-mono text-[10px] opacity-75 mt-0.5">${s.engName}</p>
+                  </div>
+                  <p class="text-[10px] text-center text-sky-200 font-mono">ASTREUM STUDENT ID</p>
+                </div>
+
+                <!-- Top-right Fit Mode Toggle Button -->
+                <button
+                  type="button"
+                  onclick="toggleDetailFitMode()"
+                  class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-sky-600 text-white text-[11px] font-bold backdrop-blur-sm shadow-md transition-colors"
+                >
+                  ${isCover ? '원본 전체 보기' : '인물 맞춤'}
+                </button>
+
+                <!-- Bottom-right Framing Adjust Toggle -->
+                ${isCover ? `
+                  <button
+                    type="button"
+                    onclick="toggleFramingPanel()"
+                    class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200/80 text-[11px] font-bold backdrop-blur-sm shadow-sm transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                    </svg>
+                    구도 미세조정
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- Expandable Live Framing Controls -->
+              ${framingPanelOpen && isCover ? `
+                <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-800">구도 미세조정 (${s.name})</span>
+                    <button type="button" onclick="resetStudentFraming()" class="text-[11px] font-bold text-sky-600 hover:underline">기본값 복원</button>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="flex items-center justify-between text-[11px] text-slate-600">
+                      <span>가로 위치 (X)</span>
+                      <span id="framing-x-val" class="font-mono font-bold text-slate-800">${framing.x}%</span>
+                    </label>
+                    <input type="range" min="0" max="100" value="${framing.x}" oninput="updateLiveFraming('x', this.value)" class="w-full h-1.5 bg-sky-200 rounded-lg cursor-pointer" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="flex items-center justify-between text-[11px] text-slate-600">
+                      <span>세로 위치 (Y)</span>
+                      <span id="framing-y-val" class="font-mono font-bold text-slate-800">${framing.y}%</span>
+                    </label>
+                    <input type="range" min="0" max="100" value="${framing.y}" oninput="updateLiveFraming('y', this.value)" class="w-full h-1.5 bg-sky-200 rounded-lg cursor-pointer" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="flex items-center justify-between text-[11px] text-slate-600">
+                      <span>확대 비율</span>
+                      <span id="framing-s-val" class="font-mono font-bold text-slate-800">${framing.scale.toFixed(2)}x</span>
+                    </label>
+                    <input type="range" min="1" max="1.6" step="0.02" value="${framing.scale}" oninput="updateLiveFraming('scale', this.value)" class="w-full h-1.5 bg-sky-200 rounded-lg cursor-pointer" />
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Right Info Column -->
+            <div class="flex-grow space-y-4 min-w-0">
+              <div>
+                <div class="flex flex-wrap items-baseline gap-2.5">
+                  <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${s.name}</h3>
+                  <span class="font-mono text-xs font-bold text-slate-400 tracking-wider">${s.engName}</span>
+                </div>
+                <p class="text-sm font-bold text-sky-600 mt-1">${s.role}</p>
+
+                <!-- Badges -->
+                <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${acObj.badgeClass}">${s.academy}</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${s.age}</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-pink-50 text-pink-600 border border-pink-200">성별 ${s.gender}</span>
+                </div>
+
+                <!-- Hashtag Pills -->
+                <div class="flex flex-wrap gap-1.5 mt-2.5">
+                  ${s.tags.map(t => `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-100">${t}</span>`).join('')}
+                </div>
+              </div>
+
+              <!-- 전출(유배) 사유 Callout -->
+              <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200/70">
+                <span class="text-xs font-bold text-rose-600 block mb-1">전출(유배) 사유</span>
+                <p class="text-sm text-slate-700 leading-relaxed">${s.reason}</p>
+              </div>
+
+              <!-- 성격 및 특징 -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <span class="text-xs font-bold text-sky-600 block mb-1">성격 및 특징</span>
+                <p class="text-sm text-slate-700 leading-relaxed">${s.feature}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Appearance Info (교복 / 사복 Segmented Toggle) -->
+          <div class="pt-5 border-t border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                외형 정보
+              </h4>
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+                <button onclick="setDetailOutfitTab('uniform')" class="px-3.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  detailOutfitTab === 'uniform' ? 'bg-white text-sky-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                }">
+                  교복 외형
+                </button>
+                <button onclick="setDetailOutfitTab('casual')" class="px-3.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  detailOutfitTab === 'casual' ? 'bg-white text-sky-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                }">
+                  사복 외형
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <span class="text-xs font-bold text-slate-500 block mb-1">공통 외형</span>
+                <p class="text-slate-700 leading-relaxed">${s.lookCommon}</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80">
+                <span class="text-xs font-bold text-sky-700 block mb-1">${detailOutfitTab === 'uniform' ? '교복 외형' : '사복 외형'}</span>
+                <p class="text-slate-700 leading-relaxed">${detailOutfitTab === 'uniform' ? s.lookUniform : s.lookCasual}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Previous / Next Student Navigation -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button onclick="navigateStudent(-1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 text-xs font-bold transition-colors">
+              ← 이전 학생
+            </button>
+            <button onclick="navigateStudent(1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 text-xs font-bold transition-colors">
+              다음 학생 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. NOTICE MODAL & LIVE CLOCK
+    // =========================================================================
+    function openNoticeModal(id) {
+      const n = NOTICES.find(item => item.id === id);
+      if (!n) return;
+      document.getElementById('modal-content').innerHTML = `
+        <div class="space-y-4 pr-6">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${n.tagStyle}">${n.tag}</span>
+            <span class="text-xs font-mono text-slate-400">${n.date}</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900 leading-snug">${n.title}</h3>
+          <p class="text-xs font-semibold text-slate-500 pb-3 border-b border-slate-100">발신 부서: ${n.author}</p>
+          <p class="text-sm text-slate-700 leading-relaxed">${n.body}</p>
+        </div>
+      `;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal(event) {
+      if (event && event.target !== document.getElementById('modal-backdrop')) return;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    let clockSeconds = 23 * 3600 + 54 * 60 + 12;
+    function tickClock() {
+      clockSeconds++;
+      if (clockSeconds >= 23 * 3600 + 59 * 60 + 59) {
+        clockSeconds = 23 * 3600 + 54 * 60 + 12;
+      }
+      const h = String(Math.floor(clockSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((clockSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(clockSeconds % 60).padStart(2, '0');
+      const formatted = `${h}:${m}:${s}`;
+      ['strip-clock', 'widget-clock'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = formatted;
+      });
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNotices();
+      renderHomeAcademyLinks();
+      renderHomeGallery();
+      renderAcademies();
+      renderAcademyFilters();
+      renderRoster();
+      renderStudentDetail();
+      switchTab('home');
+      setInterval(tickClock, 1000);
+    });
+  </script>
+</body>
+</html>
